@@ -70,9 +70,11 @@ class Engine:
             speed = float(query.get("speedScale", 1.0)) or 1.0
             volume = float(query.get("volumeScale", 1.0))
             sdp = query.get("_sdp_ratio")
+            seed = query.get("_seed")
             audio = self.sbv2.synthesize(
                 text, speaker=speaker, speed=speed, volume=volume,
-                sdp_ratio=None if sdp is None else float(sdp))
+                sdp_ratio=None if sdp is None else float(sdp),
+                seed=None if seed is None else int(seed))
             buf = io.BytesIO()
             sf.write(buf, audio, self.sample_rate, subtype="PCM_16", format="WAV")
             return buf.getvalue()

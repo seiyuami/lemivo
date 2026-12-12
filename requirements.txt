@@ -4,5 +4,6 @@ starlette==1.10.0
 pydantic==2.14.4
 numpy==2.5.5
 onnxruntime==1.32.0
+onnx==1.23.2
 soundfile==0.14.0
 pyopenjtalk==0.4.1

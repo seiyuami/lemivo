@@ -147,6 +147,9 @@ class Sbv2Model:
             str(model_dir / manifest.get("generator_file", "generator.onnx")),
             providers=providers,
         )
+        self.generator_path = model_dir / manifest.get(
+            "generator_file", "generator.onnx")
+        self._seed_sessions = None
         self.style_vectors = np.load(
             model_dir / manifest.get("style_file", "style_vectors.npy")
         ).astype(np.float32)
@@ -184,7 +187,8 @@ class Sbv2Model:
 
     def synthesize(self, text: str, speaker: int = 0,
                    speed: float = 1.0, volume: float = 1.0,
-                   sdp_ratio: float = None) -> np.ndarray:
+                   sdp_ratio: float = None,
+                   seed: int = None) -> np.ndarray:
         phone_ids, tones, langs, feat = self.encode_text(text)
         style = self.style_vectors[speaker] if self.style_vectors.ndim == 2 \
             else self.style_vectors
@@ -204,5 +208,96 @@ class Sbv2Model:
             "noise_scale": np.array(0.667, dtype=np.float32),
             "noise_scale_w": np.array(0.8, dtype=np.float32),
         }
-        audio = self.gen_session.run(["output"], feed)[0].reshape(-1)
+        if seed is None:
+            audio = self.gen_session.run(["output"], feed)[0].reshape(-1)
+        else:
+            audio = self._run_seeded(feed, len(phone_ids), int(seed))
         return np.clip(audio * volume, -1.0, 1.0).astype(np.float32)
+
+    # -------------------------------------------------- シード固定合成
+    # 生成部 ONNX の乱数はグラフ内部の RandomNormalLike 2ノード
+    # （SDP 用と主ノイズ用）で、外部からシードを渡す入口がない。
+    # そこで両ノードを外部入力に置き換えたグラフを自前で組み、
+    # ノイズを numpy 側でシードから生成して流し込む。
+    # 主ノイズの形状は SDP の出力（＝発話長）に依存するため、
+    # A（SDP のみ置換し主ノイズの参照テンソルも出力する）で形状を
+    # 取得し、B（両方置換）で本合成を行う二段実行にする。
+
+    def _build_seed_sessions(self):
+        import onnx
+
+        model = onnx.load(str(self.generator_path))
+        random_nodes = [n for n in model.graph.node
+                        if n.op_type == "RandomNormalLike"]
+        sdp_nodes = [n for n in random_nodes if "sdp" in n.name.lower()]
+        main_nodes = [n for n in random_nodes if n not in sdp_nodes]
+        if len(sdp_nodes) != 1 or len(main_nodes) != 1:
+            raise RuntimeError(
+                "シード固定に未対応の生成部です"
+                f"（RandomNormalLike: SDP {len(sdp_nodes)} 件 /"
+                f" 主 {len(main_nodes)} 件）")
+        sdp_out = sdp_nodes[0].output[0]
+        main_out = main_nodes[0].output[0]
+        main_like = main_nodes[0].input[0]
+
+        def build(replace_main: bool):
+            m = onnx.load(str(self.generator_path))
+            g = m.graph
+
+            def add_noise_input(name: str):
+                inp = onnx.ValueInfoProto()
+                inp.name = name
+                inp.type.tensor_type.elem_type = onnx.TensorProto.FLOAT
+                for _ in range(3):
+                    inp.type.tensor_type.shape.dim.add()
+                g.input.append(inp)
+
+            add_noise_input("ext_noise_sdp")
+            if replace_main:
+                add_noise_input("ext_noise_main")
+            nodes = []
+            for n in g.node:
+                if n.op_type == "RandomNormalLike" and n.output[0] == sdp_out:
+                    idn = onnx.NodeProto()
+                    idn.op_type = "Identity"
+                    idn.name = "/ExtNoiseSdp"
+                    idn.input.append("ext_noise_sdp")
+                    idn.output.append(sdp_out)
+                    nodes.append(idn)
+                elif (replace_main and n.op_type == "RandomNormalLike"
+                        and n.output[0] == main_out):
+                    idn = onnx.NodeProto()
+                    idn.op_type = "Identity"
+                    idn.name = "/ExtNoiseMain"
+                    idn.input.append("ext_noise_main")
+                    idn.output.append(main_out)
+                    nodes.append(idn)
+                else:
+                    nodes.append(n)
+            del g.node[:]
+            g.node.extend(nodes)
+            if not replace_main:
+                extra = onnx.ValueInfoProto()
+                extra.name = main_like
+                g.output.append(extra)
+            return ort.InferenceSession(
+                m.SerializeToString(), providers=["CPUExecutionProvider"])
+
+        session_a = build(replace_main=False)
+        session_b = build(replace_main=True)
+        self._seed_sessions = (session_a, session_b, main_like)
+
+    def _run_seeded(self, feed: dict, n_phones: int, seed: int) -> np.ndarray:
+        if self._seed_sessions is None:
+            self._build_seed_sessions()
+        session_a, session_b, main_like = self._seed_sessions
+        rng = np.random.default_rng(seed)
+        sdp_noise = rng.standard_normal((1, 2, n_phones)).astype(np.float32)
+        feed_a = dict(feed)
+        feed_a["ext_noise_sdp"] = sdp_noise
+        _, like = session_a.run(["output", main_like], feed_a)
+        main_noise = rng.standard_normal(like.shape).astype(np.float32)
+        feed_b = dict(feed)
+        feed_b["ext_noise_sdp"] = sdp_noise
+        feed_b["ext_noise_main"] = main_noise
+        return session_b.run(["output"], feed_b)[0].reshape(-1)
