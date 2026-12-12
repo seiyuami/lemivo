@@ -35,6 +35,34 @@ pip install -r requirements.txt
 python -m engine.main --host 127.0.0.1 --port 50021 --model-dir models/<モデル名>
 ```
 
+## 構築例（SBV2 形式のモデルを使う場合）
+
+モデルフォルダには、次の5ファイルを揃えます。
+
+```
+models/<モデル名>/
+  generator.onnx      生成モデル
+  bert.onnx           BERT モデル（int8 量子化版を想定）
+  style_vectors.npy   スタイルベクトル
+  vocab.txt           BERT の語彙
+  sbv2.json           設定（書き方は docs/SETTINGS.md）
+```
+
+起動して、API を叩くところまでの例です。
+
+```bash
+pip install -r requirements.txt
+./start.sh models/<モデル名>
+
+# 別ターミナルで：読み上げ文から AudioQuery を作る
+curl -G -X POST --data-urlencode "text=こんにちは、レミーボです。" \
+  "http://127.0.0.1:50021/audio_query?speaker=0" -o query.json
+
+# AudioQuery を送って音声（WAV）を得る
+curl -X POST "http://127.0.0.1:50021/synthesis?speaker=0" \
+  -H "Content-Type: application/json" -d @query.json -o out.wav
+```
+
 ## API（VOICEVOX 互換サブセット）
 
 - `POST /audio_query?text=<テキスト>&speaker=0` → AudioQuery JSON
