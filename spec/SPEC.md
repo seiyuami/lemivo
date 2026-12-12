@@ -1,8 +1,9 @@
 # Lemivo インターフェース仕様 v0.1（単一ONNX形式）
 
 エンジンと、単一ONNX形式のモデルとの間の契約を定める仕様です。正本はこのファイル。
-本仕様が対象とするのは単一ONNX形式のみです。SBV2 形式のモデルの配置と設定は、
-`docs/MODELS.md` と `docs/SETTINGS.md` を参照してください。
+本仕様が対象とするのは単一ONNX形式のみです。SBV2 形式の契約は
+`docs/SBV2_FORMAT.md`、配置の手順は `docs/MODELS.md`、設定は `docs/SETTINGS.md`
+を参照してください。
 本仕様は自作モデル専用です。
 
 ## 1. モデルファイル

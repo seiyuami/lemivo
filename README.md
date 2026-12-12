@@ -116,7 +116,8 @@ AudioQuery の JSON に `"_seed": 42` のような整数を加えると、その
 
 ## 仕様と出自
 
-- モデル形式の仕様は `spec/SPEC.md`
+- モデル形式の仕様は `spec/SPEC.md`（単一ONNX形式）
+- SBV2 形式の契約（ファイル構成と入出力）は `docs/SBV2_FORMAT.md`
 - モデルの用意のしかたは `docs/MODELS.md`
 - 本パッケージのコードが自作であることの記録は `docs/PROVENANCE.md`
 - 依存ライブラリとライセンスは `docs/DEPENDENCIES.md`
