@@ -1,0 +1,45 @@
+name: バグ報告（エンジン本体）
+description: Lemivo エンジン本体のバグを報告する
+title: "[Bug] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 注意
+        **このテンプレートは「エンジン本体のバグ」専用です。**
+        特定のモデルでのみ発生する問題（異音・破綻・無音など）は原則として**モデル起因**と判断し、対応いたしません。
+        使い方の質問は Issue ではなく Discussions へお願いします。
+        まず `/audio_query` が正常に返るかをご確認ください（ここが正常で `/synthesis` のみ異常な場合は、モデル側の問題の可能性が高いです）。
+  - type: dropdown
+    id: model_kind
+    attributes:
+      label: 使用したモデルの種類
+      description: モデル本体は送らないでください。
+      options:
+        - SBV2系
+        - 自作VITS系
+        - その他
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: 発生した現象
+      description: エラーログがある場合は全文をコードブロックで貼ってください。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: /audio_query と /synthesis へ送った内容（テキストとパラメータ）を含めてください。
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: 実行環境
+      description: OS、メモリ容量、シード指定の有無、同時リクエスト数など。
+    validations:
+      required: true

@@ -1,0 +1,16 @@
+name: 機能要望
+description: Lemivo への機能の提案
+title: "[Request] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本プロジェクトは個人運営で、要望への対応は未定です。採用の可否や時期はお約束できません。
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案内容
+      description: 何をしたいのか、現状の何が困っているのかを書いてください。
+    validations:
+      required: true

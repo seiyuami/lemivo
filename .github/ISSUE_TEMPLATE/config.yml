@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 質問・使い方の相談（Discussions）
+    url: https://github.com/seiyuami/lemivo/discussions
+    about: バグ報告以外の質問や相談はこちらへお願いします
