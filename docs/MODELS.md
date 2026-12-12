@@ -6,6 +6,7 @@ Lemivo 本体には音声モデルが含まれていません。この文書で�
 
 - 使うモデルの権利とライセンスは、利用者自身が確認してください（README の「重要事項」を参照）。
 - 変換には SBV2 公式リポジトリのツールを使います。本リポジトリにはそのツールを同梱していません。ツールの入手と使い方は、SBV2 公式リポジトリの案内に従ってください。
+- モデルの学習方法は本書の対象外です。学習については SBV2 公式リポジトリ（https://github.com/litagin02/Style-Bert-VITS2）の案内を参照してください。本書は、学習済みモデルを Lemivo で使う形に揃える手順です。
 
 ## 必要なファイル（5点）
 
@@ -23,7 +24,7 @@ Lemivo 本体には音声モデルが含まれていません。この文書で�
 
 ### 1. 学習済みモデルを用意する
 
-SBV2 で学習したモデル（.safetensors、config.json、style_vectors.npy が揃っているもの）を用意します。
+SBV2 で学習したモデル（.safetensors、config.json、style_vectors.npy が揃っているもの）を用意します。なお、config.json は変換のときに参照するもので、Lemivo のモデルフォルダに置く5ファイルには含まれません。
 
 ### 2. 生成部を ONNX 化する
 
@@ -40,6 +41,18 @@ python convert_onnx.py --model <学習済みモデル.safetensors のパス>
 そのモデルが学習に使った BERT（JP-Extra 系のモデルであれば、SBV2 に付属する日本語 BERT）を ONNX 形式にし、int8 量子化したものを `bert.onnx` として置きます。`vocab.txt` は、同じ BERT に付属する語彙ファイルです。
 
 量子化しない形（fp32）でも動作はしますが、ファイルサイズと使用メモリが大きくなります。Lemivo の軽さを活かすには int8 量子化版を推奨します。
+
+int8 量子化は、ONNX Runtime の量子化機能で動的量子化するのが一例です。
+
+```python
+from onnxruntime.quantization import quantize_dynamic, QuantType
+
+quantize_dynamic(
+    model_input="bert_fp32.onnx",   # ONNX 化した BERT
+    model_output="bert.onnx",       # 量子化後の出力
+    weight_type=QuantType.QInt8,
+)
+```
 
 ### 4. スタイルベクトルと設定を置く
 
