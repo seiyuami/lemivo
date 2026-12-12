@@ -37,7 +37,7 @@ python -m engine.main --host 127.0.0.1 --port 50021 --model-dir models/<モデ�
 
 ## 構築例（SBV2 形式のモデルを使う場合）
 
-モデルフォルダには、次の5ファイルを揃えます。
+モデルフォルダには、次の5ファイルを揃えます（揃え方の手順は `docs/MODELS.md` を参照）。
 
 ```
 models/<モデル名>/
@@ -111,6 +111,7 @@ AudioQuery の JSON に `"_seed": 42` のような整数を加えると、その
 ## 仕様と出自
 
 - モデル形式の仕様は `spec/SPEC.md`
+- モデルの用意のしかたは `docs/MODELS.md`
 - 本パッケージのコードが自作であることの記録は `docs/PROVENANCE.md`
 - 依存ライブラリとライセンスは `docs/DEPENDENCIES.md`
 - 喋りの速度と抑揚の調整方法は `docs/SETTINGS.md`

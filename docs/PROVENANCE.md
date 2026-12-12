@@ -1,4 +1,4 @@
-# 出自証明（Provenance）— バーチャルボイス・アドバンス（VVA）
+# 出自証明（Provenance）— Lemivo
 
 ## 主張
 
