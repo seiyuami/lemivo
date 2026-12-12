@@ -72,7 +72,7 @@ curl -X POST "http://127.0.0.1:50021/synthesis?speaker=0" \
 ## API（VOICEVOX 互換サブセット）
 
 - `POST /audio_query?text=<テキスト>&speaker=0` → AudioQuery JSON
-- `POST /synthesis?speaker=0`（body に AudioQuery JSON）→ WAV（22050Hz）
+- `POST /synthesis?speaker=0`（body に AudioQuery JSON）→ WAV（サンプリングレートはモデルに従います。単一ONNX形式では通常22050Hz、SBV2形式では44100Hz）
 
 speaker は現在 0 のみ対応です。
 
@@ -83,10 +83,10 @@ AudioQuery の JSON に `"_seed": 42` のような整数を加えると、その
 単位で同じ音声が返ります。未指定の場合は毎回ランダムです（従来動作）。
 
 **メモリの注意**：シード指定時は推論セッションを追加で構築するため、
-ピークメモリが約2.2GB になります（通常時は約696MB）。**メモリ 1GB の
-サーバーではシード指定を使わないでください。** 合成時間も約2倍に
-なります。詳細は `docs/RUNTIME_REQUIREMENTS.md` の「シード固定の
-メモリ注意」を参照してください。
+ピークメモリが約2.2GB になります（SBV2 形式のモデルでの実測。通常時は
+約567MB です）。**メモリ 1GB のサーバーではシード指定を使わないで
+ください。** 合成時間も約2倍になります。詳細は
+`docs/RUNTIME_REQUIREMENTS.md` の「シード固定のメモリ注意」を参照してください。
 
 ## サポートについて
 

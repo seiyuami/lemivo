@@ -7,7 +7,7 @@
 
 ## 1. モデルファイル
 
-- 配置: `models/<話者名>/model.onnx`（単一ファイル、外部データなし）
+- 配置: `models/<モデル名>/model.onnx`（単一ファイル、外部データなし）
 - 形式: ONNX、opset 17、PyTorch から書き出し
 - メタデータ（metadata_props）に話者情報を埋め込む:
   - `display_name`: 表示名
