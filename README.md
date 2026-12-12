@@ -37,6 +37,8 @@ python -m engine.main --host 127.0.0.1 --port 50021 --model-dir models/<モデ�
 
 ## 構築例（SBV2 形式のモデルを使う場合）
 
+![導入の流れ](docs/images/setup_flow.svg)
+
 モデルフォルダには、次の5ファイルを揃えます（揃え方の手順は `docs/MODELS.md` を参照）。
 
 ```
